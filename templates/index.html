@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCSO Training Scenario Generator</title>
+    <style>
+        :root {
+            --pcso-green: #1a4d2e;
+            --pcso-gold: #c8a84b;
+            --pcso-dark: #0f2d1a;
+            --pcso-light-green: #2d6e45;
+            --bg-light: #f4f6f4;
+            --border: #c8d8c8;
+            --text: #1a1a1a;
+            --text-muted: #5a6b5a;
+            --white: #ffffff;
+            --error: #c0392b;
+            --shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg-light);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: var(--pcso-dark);
+            color: var(--white);
+            padding: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .badge {
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+        }
+
+        .header-text h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--white);
+        }
+
+        .header-text p {
+            font-size: 0.85rem;
+            color: var(--pcso-gold);
+            margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        .gold-bar {
+            height: 4px;
+            background: var(--pcso-gold);
+        }
+
+        /* Main layout */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 24px;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* Form panel */
+        .form-panel {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: var(--pcso-green);
+            color: var(--white);
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        .hint {
+            background: #eef5ee;
+            border-left: 3px solid var(--pcso-gold);
+            padding: 10px 14px;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--pcso-green);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        label .optional {
+            font-weight: 400;
+            text-transform: none;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            letter-spacing: 0;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 0.9rem;
+            color: var(--text);
+            background: var(--white);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--pcso-green);
+            box-shadow: 0 0 0 3px rgba(26,77,46,0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 72px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Submit button */
+        .btn-generate {
+            width: 100%;
+            padding: 13px;
+            background: var(--pcso-green);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            background: var(--pcso-light-green);
+        }
+
+        .btn-generate:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            width: 100%;
+            padding: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .btn-clear:hover {
+            border-color: var(--pcso-green);
+            color: var(--pcso-green);
+        }
+
+        /* Output panel */
+        .output-panel {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-header {
+            background: var(--pcso-green);
+            color: var(--white);
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: rgba(255,255,255,0.15);
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .output-body {
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .empty-state .shield-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-state h3 {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            max-width: 280px;
+            line-height: 1.5;
+        }
+
+        /* Loading indicator */
+        .loading-bar {
+            display: none;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pcso-green), var(--pcso-gold), var(--pcso-green));
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .loading-bar.active {
+            display: block;
+        }
+
+        /* Scenario content styling */
+        .scenario-content {
+            display: none;
+            line-height: 1.65;
+            font-size: 0.92rem;
+        }
+
+        .scenario-content.visible {
+            display: block;
+        }
+
+        /* Markdown-style rendering */
+        .scenario-content h2 {
+            font-size: 1.15rem;
+            color: var(--pcso-dark);
+            border-bottom: 2px solid var(--pcso-gold);
+            padding-bottom: 6px;
+            margin: 24px 0 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .scenario-content h2:first-child {
+            margin-top: 0;
+        }
+
+        .scenario-content h3 {
+            font-size: 0.95rem;
+            color: var(--pcso-green);
+            margin: 18px 0 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scenario-content p {
+            margin-bottom: 10px;
+            color: #2a2a2a;
+        }
+
+        .scenario-content ul, .scenario-content ol {
+            padding-left: 22px;
+            margin-bottom: 10px;
+        }
+
+        .scenario-content li {
+            margin-bottom: 5px;
+            color: #2a2a2a;
+        }
+
+        .scenario-content strong {
+            color: var(--pcso-dark);
+        }
+
+        /* Error state */
+        .error-msg {
+            display: none;
+            background: #fdf0ef;
+            border: 1px solid #e8b4b0;
+            border-left: 4px solid var(--error);
+            border-radius: 4px;
+            padding: 14px 16px;
+            color: var(--error);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        /* Cursor blink during generation */
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--pcso-green);
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Print styles */
+        @media print {
+            header, .form-panel, .output-header .output-actions { display: none; }
+            main { grid-template-columns: 1fr; padding: 0; }
+            .output-panel { box-shadow: none; border: none; }
+            .scenario-content { display: block !important; font-size: 11pt; }
+        }
+
+        @media (max-width: 800px) {
+            main { grid-template-columns: 1fr; }
+            .two-col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <svg class="badge" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="#1a4d2e" stroke="#c8a84b" stroke-width="2.5"/>
+            <polygon points="32,10 53,22 53,42 32,54 11,42 11,22" fill="none" stroke="#c8a84b" stroke-width="1.2" stroke-dasharray="2,1"/>
+            <text x="32" y="30" text-anchor="middle" fill="#c8a84b" font-size="8" font-weight="bold" font-family="Arial">PASCO</text>
+            <text x="32" y="40" text-anchor="middle" fill="#c8a84b" font-size="6" font-family="Arial">SHERIFF</text>
+            <circle cx="32" cy="20" r="5" fill="#c8a84b"/>
+            <text x="32" y="23" text-anchor="middle" fill="#1a4d2e" font-size="7" font-weight="bold" font-family="Arial">★</text>
+        </svg>
+        <div class="header-text">
+            <h1>PASCO COUNTY SHERIFF'S OFFICE</h1>
+            <p>TRAINING DIVISION — SCENARIO GENERATOR</p>
+        </div>
+    </div>
+    <div class="gold-bar"></div>
+</header>
+
+<main>
+    <!-- Form Panel -->
+    <div class="form-panel">
+        <div class="panel-header">Scenario Parameters</div>
+        <div class="form-body">
+            <div class="hint">
+                Fill in as much or as little as you want. All fields are optional — Claude will fill in any gaps to create a complete, realistic training scenario for Pasco County deputies.
+            </div>
+
+            <form id="scenarioForm">
+                <div class="section-label">Scenario Basics</div>
+
+                <div class="field-group">
+                    <label for="scenario_type">Scenario Type <span class="optional">(optional)</span></label>
+                    <select id="scenario_type" name="scenario_type">
+                        <option value="">— Let Claude decide —</option>
+                        <optgroup label="Traffic">
+                            <option value="Traffic Stop - Routine">Traffic Stop — Routine</option>
+                            <option value="Traffic Stop - Felony">Traffic Stop — Felony</option>
+                            <option value="DUI Investigation">DUI Investigation</option>
+                            <option value="Traffic Crash with Injuries">Traffic Crash with Injuries</option>
+                            <option value="Pursuit">Pursuit / High-Speed Chase</option>
+                        </optgroup>
+                        <optgroup label="Calls for Service">
+                            <option value="Domestic Violence">Domestic Violence</option>
+                            <option value="Disturbance / Fight">Disturbance / Fight in Progress</option>
+                            <option value="Trespassing">Trespassing</option>
+                            <option value="Welfare Check">Welfare Check</option>
+                            <option value="Noise Complaint">Noise Complaint</option>
+                            <option value="Suspicious Person or Vehicle">Suspicious Person / Vehicle</option>
+                        </optgroup>
+                        <optgroup label="Criminal">
+                            <option value="Burglary in Progress">Burglary in Progress</option>
+                            <option value="Robbery">Robbery</option>
+                            <option value="Theft / Shoplifting">Theft / Shoplifting</option>
+                            <option value="Drug Investigation">Drug Investigation</option>
+                            <option value="Warrant Service">Warrant Service</option>
+                            <option value="Fugitive Apprehension">Fugitive Apprehension</option>
+                        </optgroup>
+                        <optgroup label="Crisis">
+                            <option value="Mental Health Crisis">Mental Health Crisis (Baker Act)</option>
+                            <option value="Active Shooter">Active Shooter / Threat</option>
+                            <option value="Hostage Situation">Hostage Situation</option>
+                            <option value="Suicidal Subject">Suicidal Subject</option>
+                            <option value="Overdose">Drug Overdose</option>
+                        </optgroup>
+                        <optgroup label="Community">
+                            <option value="Juvenile Complaint">Juvenile Complaint</option>
+                            <option value="Missing Person">Missing Person</option>
+                            <option value="Neighbor Dispute">Neighbor Dispute</option>
+                            <option value="Animal Call">Animal Call</option>
+                            <option value="Civil Standby">Civil Standby</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="two-col">
+                    <div class="field-group">
+                        <label for="difficulty">Difficulty <span class="optional">(optional)</span></label>
+                        <select id="difficulty" name="difficulty">
+                            <option value="">— Auto —</option>
+                            <option value="Recruit / FTO Phase">Recruit / FTO</option>
+                            <option value="Patrol Deputy (1-3 years)">Patrol (1–3 yrs)</option>
+                            <option value="Experienced Deputy (3+ years)">Experienced (3+ yrs)</option>
+                            <option value="Senior / Training">Senior / Training</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="time_of_day">Time of Day <span class="optional">(optional)</span></label>
+                        <select id="time_of_day" name="time_of_day">
+                            <option value="">— Auto —</option>
+                            <option value="Day shift (0700-1500)">Day Shift</option>
+                            <option value="Evening shift (1500-2300)">Evening Shift</option>
+                            <option value="Night shift (2300-0700)">Night Shift</option>
+                            <option value="Early morning (0200-0600)">Early Morning</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+                <div class="section-label">Location & Environment</div>
+
+                <div class="field-group">
+                    <label for="location">Location / Area <span class="optional">(optional)</span></label>
+                    <input type="text" id="location" name="location"
+                        placeholder="e.g., New Port Richey, Zephyrhills, Wesley Chapel, US-19...">
+                </div>
+
+                <div class="field-group">
+                    <label for="weather">Weather / Conditions <span class="optional">(optional)</span></label>
+                    <input type="text" id="weather" name="weather"
+                        placeholder="e.g., clear night, heavy rain, afternoon thunderstorm...">
+                </div>
+
+                <div class="divider"></div>
+                <div class="section-label">People & Circumstances</div>
+
+                <div class="field-group">
+                    <label for="subjects">Subjects Involved <span class="optional">(optional)</span></label>
+                    <input type="text" id="subjects" name="subjects"
+                        placeholder="e.g., 2 male adults, juvenile, armed suspect, mental health subject...">
+                </div>
+
+                <div class="field-group">
+                    <label for="training_focus">Training Focus <span class="optional">(optional)</span></label>
+                    <input type="text" id="training_focus" name="training_focus"
+                        placeholder="e.g., de-escalation, officer safety, report writing, use of force...">
+                </div>
+
+                <div class="field-group">
+                    <label for="deputy_experience">Deputy Experience Level <span class="optional">(optional)</span></label>
+                    <select id="deputy_experience" name="deputy_experience">
+                        <option value="">— Auto —</option>
+                        <option value="Single deputy responding solo">Solo Deputy</option>
+                        <option value="Two deputies responding">Two Deputies</option>
+                        <option value="FTO with recruit">FTO with Recruit</option>
+                        <option value="Sergeant / supervisor scenario">Sergeant Scenario</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="special_circumstances">Special Circumstances <span class="optional">(optional)</span></label>
+                    <textarea id="special_circumstances" name="special_circumstances"
+                        placeholder="e.g., suspect has outstanding felony warrant, language barrier, body camera issues, K9 available..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="additional_notes">Additional Notes <span class="optional">(optional)</span></label>
+                    <textarea id="additional_notes" name="additional_notes"
+                        placeholder="Any other details, storyline elements, or specific training goals..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-generate" id="generateBtn">
+                    <span id="btnIcon">⚡</span>
+                    <span id="btnText">Generate Training Scenario</span>
+                </button>
+                <button type="button" class="btn-clear" id="clearBtn">Clear Form</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="output-panel">
+        <div class="output-header">
+            <span>Generated Scenario</span>
+            <div class="output-actions">
+                <button class="btn-action" id="copyBtn" disabled title="Copy to clipboard">Copy</button>
+                <button class="btn-action" id="printBtn" disabled title="Print scenario" onclick="window.print()">Print</button>
+            </div>
+        </div>
+        <div class="loading-bar" id="loadingBar"></div>
+        <div class="output-body" id="outputBody">
+            <div class="empty-state" id="emptyState">
+                <div class="shield-icon">⚖️</div>
+                <h3>Ready to Generate</h3>
+                <p>Fill out the form on the left and click "Generate Training Scenario" to create a custom PCSO training scenario.</p>
+            </div>
+            <div class="error-msg" id="errorMsg"></div>
+            <div class="scenario-content" id="scenarioContent"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Simple markdown-to-HTML renderer
+    function renderMarkdown(text) {
+        return text
+            // Headers
+            .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+            .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+            // Bold
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            // Italic
+            .replace(/\*(.+?)\*/g, '<em>$1</em>')
+            // Numbered lists
+            .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+            // Bullet lists
+            .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+            // Wrap consecutive <li> items in <ul>
+            .replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`)
+            // Paragraphs (double newlines)
+            .replace(/\n\n+/g, '\n')
+            // Line breaks within paragraphs
+            .replace(/([^>])\n([^<])/g, '$1<br>$2')
+            // Clean up extra tags
+            .replace(/<ul><ul>/g, '<ul>')
+            .replace(/<\/ul><\/ul>/g, '</ul>');
+    }
+
+    const form = document.getElementById('scenarioForm');
+    const generateBtn = document.getElementById('generateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const btnText = document.getElementById('btnText');
+    const btnIcon = document.getElementById('btnIcon');
+    const loadingBar = document.getElementById('loadingBar');
+    const emptyState = document.getElementById('emptyState');
+    const errorMsg = document.getElementById('errorMsg');
+    const scenarioContent = document.getElementById('scenarioContent');
+    const copyBtn = document.getElementById('copyBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    let rawText = '';
+    let isGenerating = false;
+
+    function setGenerating(generating) {
+        isGenerating = generating;
+        generateBtn.disabled = generating;
+        btnText.textContent = generating ? 'Generating Scenario...' : 'Generate Training Scenario';
+        btnIcon.textContent = generating ? '⏳' : '⚡';
+        loadingBar.classList.toggle('active', generating);
+    }
+
+    function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.add('visible');
+        scenarioContent.classList.remove('visible');
+    }
+
+    function hideError() {
+        errorMsg.classList.remove('visible');
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isGenerating) return;
+
+        rawText = '';
+        scenarioContent.innerHTML = '';
+        scenarioContent.classList.remove('visible');
+        emptyState.style.display = 'none';
+        hideError();
+        copyBtn.disabled = true;
+        printBtn.disabled = true;
+        setGenerating(true);
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch('/generate', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            scenarioContent.classList.add('visible');
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    const data = line.slice(6).trim();
+                    if (!data) continue;
+
+                    try {
+                        const parsed = JSON.parse(data);
+
+                        if (parsed.error) {
+                            showError(parsed.error);
+                            setGenerating(false);
+                            return;
+                        }
+
+                        if (parsed.done) {
+                            // Remove cursor and finalize
+                            const cursor = scenarioContent.querySelector('.cursor');
+                            if (cursor) cursor.remove();
+                            copyBtn.disabled = false;
+                            printBtn.disabled = false;
+                            break;
+                        }
+
+                        if (parsed.text) {
+                            rawText += parsed.text;
+                            // Re-render the full content each time
+                            const rendered = renderMarkdown(rawText);
+                            scenarioContent.innerHTML = rendered + '<span class="cursor"></span>';
+                        }
+                    } catch (parseErr) {
+                        // Ignore parse errors on incomplete chunks
+                    }
+                }
+            }
+
+        } catch (err) {
+            showError('Failed to connect to the server. Please check that the application is running and try again.');
+            emptyState.style.display = '';
+        } finally {
+            setGenerating(false);
+        }
+    });
+
+    clearBtn.addEventListener('click', () => {
+        form.reset();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(rawText);
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+        } catch (err) {
+            copyBtn.textContent = 'Error';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+        }
+    });
+</script>
+
+</body>
+</html>
